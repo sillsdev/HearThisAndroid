@@ -426,6 +426,18 @@ public class RecordActivity extends AppCompatActivity implements View.OnClickLis
 		rec.prepare();
 		rec.setMonitorListener(this);
 		rec.start();
+		// prepare() and start() report failure by moving to State.ERROR rather than throwing.
+		if (rec.getState() != WavAudioRecorder.State.RECORDING) {
+			Log.e("Recorder", "Recorder failed to start; state=" + rec.getState());
+			clearRecorderIfCurrent(rec);
+			rec.release();
+			abortRecordingStart();
+			synchronized (startingLock) {
+				starting = false;
+				startingLock.notifyAll();
+			}
+			return;
+		}
 		recordButton.setWaiting(false);
 		startRecordingTime = System.currentTimeMillis();
 		synchronized (startingLock) {
@@ -503,6 +515,9 @@ public class RecordActivity extends AppCompatActivity implements View.OnClickLis
 			startRecordingTime = System.currentTimeMillis();
 		} catch (IOException e) {
 			Log.e("Recorder", "Error preparing recorder", e);
+			recorder.release();
+			recorder = null;
+			abortRecordingStart();
 		}
 	}
 
