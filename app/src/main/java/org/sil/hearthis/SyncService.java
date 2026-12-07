@@ -80,7 +80,10 @@ public class SyncService extends Service {
                 startForeground(NOTIFICATION_ID, notification);
             }
         } catch (Exception e) {
+            // Without foreground status the OS would kill the server unpredictably, so don't run it.
             Log.e(TAG, "Failed to start foreground service", e);
+            stopSelf();
+            return START_NOT_STICKY;
         }
 
         if (_server != null) {
