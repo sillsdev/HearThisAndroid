@@ -319,7 +319,20 @@ public class WavAudioRecorder {
 		}
 		if (state == State.READY) {
 			payloadSize = 0;
-			audioRecorder.startRecording();
+			try {
+				audioRecorder.startRecording();
+			} catch (IllegalStateException e) {
+				// Thrown if the AudioRecord was released or never initialized.
+				Log.e(WavAudioRecorder.class.getName(), "startRecording() failed", e);
+				state = State.ERROR;
+				return;
+			}
+			// startRecording() fails silently (no exception) if the native start is refused.
+			if (audioRecorder.getRecordingState() != AudioRecord.RECORDSTATE_RECORDING) {
+				Log.e(WavAudioRecorder.class.getName(), "AudioRecord did not enter the recording state");
+				state = State.ERROR;
+				return;
+			}
 			audioRecorder.read(buffer, 0, buffer.length);	//[TODO: is this necessary]read the existing data in audio hardware, but don't do anything
 			state = State.RECORDING;
 		} else {

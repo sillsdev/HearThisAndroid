@@ -399,6 +399,18 @@ public class RecordActivity extends AppCompatActivity implements View.OnClickLis
 	}
 
 	void startWaveRecorder() {
+		try {
+			startWaveRecorderInternal();
+		} finally {
+			// stopRecording() blocks on this flag, so it must clear on every exit path.
+			synchronized (startingLock) {
+				starting = false;
+				startingLock.notifyAll();
+			}
+		}
+	}
+
+	private void startWaveRecorderInternal() {
 		WavAudioRecorder old = takeRecorder();
 		if (old != null) {
 			old.release();
@@ -410,10 +422,6 @@ public class RecordActivity extends AppCompatActivity implements View.OnClickLis
 			clearRecorderIfCurrent(rec);
 			rec.release();
 			abortRecordingStart();
-			synchronized (startingLock) {
-				starting = false;
-				startingLock.notifyAll();
-			}
 			return;
 		}
 		File oldRecording = new File(_recordingFilePath);
@@ -432,18 +440,10 @@ public class RecordActivity extends AppCompatActivity implements View.OnClickLis
 			clearRecorderIfCurrent(rec);
 			rec.release();
 			abortRecordingStart();
-			synchronized (startingLock) {
-				starting = false;
-				startingLock.notifyAll();
-			}
 			return;
 		}
 		recordButton.setWaiting(false);
 		startRecordingTime = System.currentTimeMillis();
-		synchronized (startingLock) {
-			starting = false;
-			startingLock.notifyAll();
-		}
 	}
 
 	// Called when we can't start recording (e.g., no file to record to): put the button back
