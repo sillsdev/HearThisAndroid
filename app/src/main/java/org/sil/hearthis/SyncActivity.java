@@ -66,7 +66,7 @@ public class SyncActivity extends AppCompatActivity implements AcceptNotificatio
     PreviewView previewView;
     private static final int REQUEST_CAMERA_PERMISSION = 201;
     private static final int REQUEST_NOTIFICATION_PERMISSION = 202;
-    boolean scanning = false;
+    volatile boolean scanning = false;
     TextView progressView;
 
     private ExecutorService cameraExecutor;
