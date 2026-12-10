@@ -48,7 +48,7 @@ public class LinesView extends LinearLayout {
         @Override
         public boolean onScale(ScaleGestureDetector detector) {
             scale *= detector.getScaleFactor();
-            scale = Math.max(0.5f, Math.min(scale, 5.0f));
+            scale = FloatPreference.clamp(scale);
             SharedPreferences.Editor editor = PreferenceManager.getDefaultSharedPreferences(getContext()).edit();
             editor.putFloat("text_scale", scale);
             editor.apply();

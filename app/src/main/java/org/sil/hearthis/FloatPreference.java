@@ -25,7 +25,8 @@ public class FloatPreference extends EditTextPreference {
         return value;
     }
 
-    // Same limits LinesView applies to pinch-zoom, so typed values can't exceed what zooming allows.
+    // The single source of the text_scale range: LinesView also clamps pinch-zoom with clamp(),
+    // so typed values and zooming always allow the same range.
     static final float MIN_VALUE = 0.5f;
     static final float MAX_VALUE = 5.0f;
 
