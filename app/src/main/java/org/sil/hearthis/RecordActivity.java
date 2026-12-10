@@ -1,7 +1,6 @@
 package org.sil.hearthis;
 
 import java.io.File;
-import java.io.IOException;
 import java.util.List;
 import java.util.Objects;
 
@@ -20,10 +19,7 @@ import android.media.AudioDeviceInfo;
 import android.media.AudioFormat;
 import android.media.AudioManager;
 import android.media.MediaPlayer;
-import android.media.MediaRecorder;
-import android.media.MediaRecorder.AudioEncoder;
 import android.media.MediaRecorder.AudioSource;
-import android.media.MediaRecorder.OutputFormat;
 import android.os.Build;
 import android.os.Bundle;
 
@@ -68,8 +64,6 @@ public class RecordActivity extends AppCompatActivity implements View.OnClickLis
 	boolean wasUsingSpeaker;
 	MediaPlayer playButtonPlayer;
 
-	// Back to instance variables to avoid resource contention, but using safe lifecycle management.
-	private MediaRecorder recorder = null;
 	// Accessed from the UI thread and from the thread that starts a recording; all reads and
 	// writes must go through getRecorder/takeRecorder/setRecorder, which use recorderLock.
 	private WavAudioRecorder waveRecorder = null;
@@ -77,7 +71,6 @@ public class RecordActivity extends AppCompatActivity implements View.OnClickLis
 	// True from the moment the user presses Record until stopRecording() has finished with it.
 	// Lets onPause() (e.g. on rotation) finish a recording in progress via the normal path.
 	private volatile boolean recordingInProgress = false;
-	public static final boolean useWaveRecorder = true;
 	LevelMeterView levelMeter;
 
 	NextButton nextButton;
@@ -461,69 +454,12 @@ public class RecordActivity extends AppCompatActivity implements View.OnClickLis
 		recordingInProgress = true;
 		recordButton.setButtonState(BtnState.Pushed);
 		recordButton.setWaiting(true);
-		if (useWaveRecorder) {
-			synchronized (startingLock) {
-				starting = true; // protects against trying to stop the recording before we finish starting it.
-			}
-			// Do the initialization of the recorder in another thread so the main one
-			//  can color the button red until we really start recording.
-			// Wrap waveRecorder initialization logic in a background thread for smoother UI.
-			new Thread(this::startWaveRecorder).start();
-			return;
+		synchronized (startingLock) {
+			starting = true; // protects against trying to stop the recording before we finish starting it.
 		}
-		if (recorder != null) {
-			recorder.release();
-		}
-		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-			recorder = new MediaRecorder(this);
-		} else {
-			recorder = createLegacyMediaRecorder();
-		}
-		recorder.setAudioSource(AudioSource.MIC);
-		// Looking for a good combination that produces a usable file.
-		// THREE_GPP/AMR_NB was suggested at http://www.grokkingandroid.com/recording-audio-using-androids-mediarecorder-framework/
-		// Eclipse complains that AMR_NB not supported in API 8 (requires 10).
-		// http://www.techotopia.com/index.php/Android_Audio_Recording_and_Playback_using_MediaPlayer_and_MediaRecorder
-		// also suggests THREE_GPP/AMR_NB. In another place they suggest AAC_ADTS/AAC.
-		// THREE_GPP/AMR_NB produces a small file which neither phone nor WMP can play.
-		// THREE_GPP/DEFAULT likewise.
-		// This combination produces a file that WMP can play.
-		recorder.setOutputFormat(OutputFormat.MPEG_4);
-		recorder.setAudioEncoder(AudioEncoder.AAC);
-		recorder.setAudioSamplingRate(44100);
-		recorder.setAudioEncodingBitRate(44100);
-
-		if (_recordingFilePath == null) {
-			Log.e("Recorder","Error, _recordingFilePath is null [2]");
-			recorder.release();
-			recorder = null;
-			abortRecordingStart();
-			return;
-		}
-		File file = new File(_recordingFilePath);
-		File dir = file.getParentFile();
-		if (dir != null && !dir.exists()) {
-			if (!dir.mkdirs()) {
-				Log.e("Recorder", "Error creating directory at " + _recordingFilePath);
-			}
-		}
-		recorder.setOutputFile(file.getAbsolutePath());
-		try {
-			recorder.prepare();
-			recorder.start();
-			recordButton.setWaiting(false);
-			startRecordingTime = System.currentTimeMillis();
-		} catch (IOException e) {
-			Log.e("Recorder", "Error preparing recorder", e);
-			recorder.release();
-			recorder = null;
-			abortRecordingStart();
-		}
-	}
-
-	@SuppressWarnings("deprecation")
-	private MediaRecorder createLegacyMediaRecorder() {
-		return new MediaRecorder();
+		// Do the initialization of the recorder in another thread so the main one
+		//  can color the button red until we really start recording.
+		new Thread(this::startWaveRecorder).start();
 	}
 
 	// completely arbitrary, especially when we're only asking for one dangerous permission.
@@ -599,25 +535,13 @@ public class RecordActivity extends AppCompatActivity implements View.OnClickLis
 		recordButton.setButtonState(BtnState.Normal);
 		recordButton.setWaiting(false);
 		final WavAudioRecorder rec = getRecorder();
-		if (useWaveRecorder ? rec == null : recorder == null) {
+		if (rec == null) {
 			// Recording never started (see abortRecordingStart), so there is nothing to stop and
 			// no point reporting that the press was too short.
 			return;
 		}
-		if (useWaveRecorder && rec != null)  {
-			rec.stop();
-			startMonitoring();
-		}
-	   else if (recorder != null) {
-			recorder.stop();
-			recorder.reset();
-			recorder.release();
-			if (_recordingFilePath != null) {
-				File file = new File(_recordingFilePath);
-				Log.d("Recorder", "Recorder finished and made file " + file.getAbsolutePath() + " with length " + file.length());
-			}
-			recorder = null;
-		}
+		rec.stop();
+		startMonitoring();
 		// Don't just use current time here. It can take ~half a second to get things stopped.
 		if (beginStop - startRecordingTime < 500) {
 			// Press not long enough; treat as failure.

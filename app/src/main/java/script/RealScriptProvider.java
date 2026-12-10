@@ -43,7 +43,7 @@ public class RealScriptProvider implements IScriptProvider {
         String getChapInfoFile() {return getChapFolder() + "/" + infoFileName;}
 
         String recordingFilePath(int blockNo) {
-            return getChapFolder() + "/" + (blockNo) + (RecordActivity.useWaveRecorder ? ".wav" : ".mp4");
+            return getChapFolder() + "/" + (blockNo) + ".wav";
         }
 		String[] getLines() {
 			if (lineCount == 0 || lines != null && lineCount == lines.length) // none, or already loaded.

@@ -76,7 +76,7 @@ public class MainActivityTest {
             assertEquals("unexpectedly launched record activity", 0, recordMonitor.getHits());
 
             // We use 39 because Matthew is currently the only book that has chapters in the default test info.txt
-            // Note: Updated extension to .wav to match current RecordActivity.useWaveRecorder = true
+            // Recordings are saved as .wav
             assertEquals("Should find info.txt and set name of Scripture from it", 
                     "root/kal/Matthew/1/2.wav",
                     serviceLocator.getScriptProvider().getRecordingFilePath(39, 1, 2));
