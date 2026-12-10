@@ -8,6 +8,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 
 import android.widget.ArrayAdapter;
 import android.widget.ListView;
@@ -24,6 +25,9 @@ public class ChooseProjectActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             EdgeToEdge.enable(this);
+            // Explicitly set dark icons for the white status bar when edge-to-edge is enabled
+            new WindowInsetsControllerCompat(getWindow(), getWindow().getDecorView())
+                    .setAppearanceLightStatusBars(false);
         }
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_choose_project);
