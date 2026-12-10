@@ -113,7 +113,10 @@ public class AcceptFileHandler {
         // can't write into each other's file.
         File temp = null;
         try {
-            temp = File.createTempFile(file.getName() + ".", ".part", dir);
+            // createTempFile requires a prefix of 3 or more characters, so prepending "up-" keeps
+            // a 1- or 2-character destination name from throwing IllegalArgumentException.
+            temp = File.createTempFile("up-" + file.getName() + ".", ".part", dir);
+
             // Do NOT close this stream: it is the socket's input stream, and closing it closes
             // the connection before NanoHTTPD can send the response. That results in the PC side
             // suffering an unhandled System.Net.WebException.
