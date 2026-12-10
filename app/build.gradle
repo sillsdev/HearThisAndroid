@@ -111,7 +111,14 @@ tasks.register('setupSyncTunnels') {
             def out = new StringBuilder()
             def err = new StringBuilder()
             process.consumeProcessOutput(out, err)
-            process.waitFor()
+            // This task is wired into preBuild, so an adb that never exits (wedged daemon, stuck
+            // USB transport) would stall every Gradle command. Tunnels are optional, so give up
+            // after a bounded wait and carry on.
+            if (!process.waitFor(10, java.util.concurrent.TimeUnit.SECONDS)) {
+                process.destroyForcibly()
+                println "ADB timed out; skipping: ${args.join(' ')}"
+                return -1
+            }
             if (out) println "ADB Out: ${out.toString().trim()}"
             if (err) println "ADB Err: ${err.toString().trim()}"
             return process.exitValue()
