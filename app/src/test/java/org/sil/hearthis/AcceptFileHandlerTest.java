@@ -32,9 +32,7 @@ import fi.iki.elonen.NanoHTTPD.IHTTPSession;
 import fi.iki.elonen.NanoHTTPD.Response;
 
 /**
- * Unit tests for AcceptFileHandler.
- * Uses Dynamic Proxies and ContextWrappers to provide a clean testing environment
- * without Mockito warnings or deprecated method implementations.
+ * Tests the HTTP file upload handler, including path traversal protection.
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 36)

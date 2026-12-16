@@ -25,7 +25,7 @@ import script.RealScriptProvider;
 import script.TestFileSystem;
 
 /**
- * Tests the navigation flow from ChooseBookActivity to ChooseChapterActivity.
+ * Tests the navigation flow from the book chooser to the chapter chooser.
  * Uses onActivity for stability on older Android versions (API 26-28).
  */
 @RunWith(AndroidJUnit4.class)

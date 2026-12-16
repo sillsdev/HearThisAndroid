@@ -12,7 +12,7 @@ import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 
 /**
- * Unit tests for LevelMeterView logic.
+ * Tests the level update throttle logic in the audio level meter view.
  * Note: We bypass resource loading by using a mock context or assuming values
  * if the environment can't provide the R.color values.
  */

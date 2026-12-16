@@ -17,7 +17,7 @@ import script.FileSystem;
 import script.TestFileSystem;
 
 /**
- * Modernized MainActivityTest using ActivityScenario.
+ * Using ActivityScenario, tests that the main activity launches and resolves to the correct next screen.
  */
 @RunWith(AndroidJUnit4.class)
 public class MainActivityTest {

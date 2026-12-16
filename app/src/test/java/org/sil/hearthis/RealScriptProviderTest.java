@@ -19,6 +19,9 @@ import script.FileSystem;
 import script.RealScriptProvider;
 import script.TestFileSystem;
 
+/**
+ * Tests the scripture data parsing logic.
+ */
 public class RealScriptProviderTest {
 
     private TestFileSystem fs;

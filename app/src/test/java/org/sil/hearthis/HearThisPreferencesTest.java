@@ -15,7 +15,7 @@ import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 
 /**
- * Unit tests for preference persistence.
+ * Tests that application preferences are correctly persisted and retrieved.
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 36)

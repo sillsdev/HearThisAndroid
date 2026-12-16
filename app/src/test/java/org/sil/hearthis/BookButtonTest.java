@@ -15,6 +15,9 @@ import org.robolectric.annotation.Config;
 
 import script.BookInfo;
 
+/**
+ * Tests BookButton state and progress logic.
+ */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 36)
 public class BookButtonTest {

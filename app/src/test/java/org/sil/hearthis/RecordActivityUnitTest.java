@@ -4,9 +4,8 @@ import org.junit.Assert;
 import org.junit.Test;
 
 /**
- * Tests those aspects of RecordActivity that can be done without instrumentation
- * (that is, without creating an instance, which is more-or-less impossible to do
- * for an activity in a unit test)
+ * Tests the scroll-position calculation in RecordActivity (plain JUnit,
+ * no Android context needed)
  */
 public class RecordActivityUnitTest {
     @Test
