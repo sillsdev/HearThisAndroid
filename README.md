@@ -6,9 +6,9 @@ Simple Scripture recording on Android Devices
 Synchronizes (over local WiFi) with HearThis for Windows. Can display, record and play back Scripture.
 
 # Building
-The project targets Android SDK 36 (Android 16) to meet Google Play's current requirements. The simplest way to get started is to install the latest stable version of Android Studio and open this repository as the project — Android Studio will handle the rest automatically.
+The project targets Android SDK 36 (Android 16). The simplest way to get started is to install the latest stable version of Android Studio and open this repository as the project — Android Studio will handle the rest automatically.
 
-> **Important:** use the latest stable version of Android Studio. As of development, this is **Android Studio Panda 2 | 2025.3.2**. Older versions may not recognise or be able to download the required Gradle version, causing the build to fail.
+> **Important:** use the latest stable version of Android Studio. Older versions may not recognise or be able to download the required Gradle version, causing the build to fail.
 
 Build requirements:
 
@@ -21,32 +21,18 @@ Build requirements:
 - **Gradle 9.3.1** and **Android Gradle Plugin 9.1.0** — these are managed automatically by the Gradle wrapper; no manual installation is needed
 
 # Testing
-All tests are expected to pass with the current configuration.
 
 **Unit tests** (no device or emulator required) live in `app/src/test/java/org/sil/hearthis/` and use JUnit 4 with Robolectric for any tests that need Android context. To run them in Android Studio, right-click the `org.sil.hearthis` package under that directory and choose *Run tests in 'org.sil.hearthis'*.
 
-- `BookButtonTest.java` — tests BookButton state and progress logic
-- `RecordActivityUnitTest.java` — tests the scroll-position calculation in RecordActivity (plain JUnit, no Android context needed)
-- `AcceptFileHandlerTest.java` — tests the HTTP file upload handler, including path traversal protection
-- `HearThisPreferencesTest.java` — tests that application preferences are correctly persisted and retrieved
-- `LevelMeterViewTest.java` — tests the level update throttle logic in the audio level meter view
-- `RealScriptProviderTest.java` — tests the scripture data parsing logic
-
 **Instrumentation tests** (require an emulator or connected Android device) live in `app/src/androidTest/java/org/sil/hearthis/`. To run them, right-click the package under that directory and choose *Run tests in 'org.sil.hearthis'*.
-
-- `MainActivityTest.java` — tests that the main activity launches and resolves to the correct next screen
-- `BookSelectionTest.java` — tests the navigation flow from the book chooser to the chapter chooser
-- `ProjectSelectionTest.java` — tests project listing and selection in `ChooseProjectActivity`
-- `RecordActivityTest.java` — covers loading, navigation, the recording workflow, and state persistence in `RecordActivity`
-- `SyncActivityTest.java` — tests initial UI state, CameraX initialisation, and `SyncService` integration in `SyncActivity`
 
 Shared test utilities (`TestFileSystem`, `TestScriptProvider`) live in `app/src/sharedTest/java/` and are automatically included in both test source sets via `sourceSets` configuration in `app/build.gradle`.
 
 Test library notes:
 
-- Robolectric 4.14.1 and Java dynamic proxies are used in place of Mockito for cleaner, warning-free unit testing
-- All `androidx.test` libraries are updated to versions compatible with API 36 (`espresso-core` 3.7.0, `junit-ext` 1.3.0, `uiautomator` 2.3.0)
-- `espresso-intents` is included for testing intent-based navigation flows between activities
+- Unit tests use Robolectric and Java dynamic proxies rather than Mockito
+- Instrumentation tests use `androidx.test` (`espresso-core`, `junit-ext`, `uiautomator`); versions are declared in `app/build.gradle`
+- `espresso-intents` is available for testing intent-based navigation between activities
 
 ### Http Server
 
@@ -61,7 +47,7 @@ The app syncs with HearThis for Windows through an embedded HTTP server built on
 
 ### Internationalization
 
-Updated application to support various languages. The application currently supports the following:
+The application supports the following languages:
 
 - English
 - Spanish
@@ -71,24 +57,23 @@ Updated application to support various languages. The application currently supp
 
 ### Edge-to-edge
 
-Making the application compliant with Android visual constraints, including dynamically changing the status bar to fit within the screen layout.
+The application is laid out edge-to-edge, as required for API 36, and adjusts the status bar to fit the screen layout.
 
 ### Camera and Scanning
 
-The application was using a deprecated `play-services-vision` (GMS Vision) library for QR code scanning. This was replaced with two modern Jetpack and ML Kit libraries.
+QR code scanning (used by the sync screen) is built on two libraries:
 
-- **ML Kit Barcode Scanning** (`com.google.mlkit:barcode-scanning`): An on-device barcode scanning library that does not require Google Play Services to be installed on the device. It replaced `play-services-vision`, which Google has deprecated in favour of the standalone ML Kit suite.
-- **CameraX** (`androidx.camera:camera-core`, `camera-camera2`, `camera-lifecycle`, `camera-view`): A Jetpack camera library that correctly manages the camera lifecycle and simplifies camera integration. It replaced the legacy `Camera` and `CameraSource` APIs that were coupled to the old GMS Vision workflow.
+- **ML Kit Barcode Scanning** (`com.google.mlkit:barcode-scanning`): on-device barcode scanning that does not require Google Play Services.
+- **CameraX** (`androidx.camera:camera-core`, `camera-camera2`, `camera-lifecycle`, `camera-view`): manages the camera lifecycle and preview.
 
-These changes required raising the minimum SDK from 21 to 23, as both CameraX and ML Kit require at least API 23.
+Both require at least API 23, which is why `minSdk` is 23.
 
 ### Build System
 
 - Android Gradle Plugin 9.1.0 and Gradle 9.3.1 (via the wrapper); `compileSdk` and `targetSdk` 36, `minSdk` 23.
 - Java 21 source and target compatibility, so that no unit tests are skipped.
-- Dependencies come from `mavenCentral()` (no `jcenter()`) and are all AndroidX-native, so Jetifier is not used.
+- Dependencies come from `mavenCentral()` and are all AndroidX-native.
 - `app/build.gradle` declares an explicit `namespace`, as required by current AGP.
-- The legacy Apache HTTP library (`org.apache.http.legacy`) is not used; HTTP is handled by NanoHTTPD (see Http Server).
 
 ### Known limitations
 
