@@ -12,7 +12,7 @@ import fi.iki.elonen.NanoHTTPD.Response;
 /**
  * SyncServer manages the 'web server' for the synchronization service that supports data
  * exchange with HearThis desktop.
- * This is now using NanoHTTPD as the underlying server.
+ * This is using NanoHTTPD as the underlying server.
  */
 public class SyncServer extends NanoHTTPD {
     private static final String TAG = "SyncServer";
