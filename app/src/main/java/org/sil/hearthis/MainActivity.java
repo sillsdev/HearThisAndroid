@@ -130,9 +130,9 @@ public class MainActivity extends AppCompatActivity {
 	public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
 		super.onRequestPermissionsResult(requestCode, permissions, grantResults);
 
-		if (requestCode == MY_PERMISSIONS_REQUEST_RECORD_AUDIO) {
-            // Permission granted. The volume meter will now work.
-            // Proceed to the next activity regardless of the result.
+		if (requestCode == MY_PERMISSIONS_REQUEST_RECORD_AUDIO && grantResults.length > 0) {
+			// Proceed whether the permission was granted or denied. An empty result means the
+			// request was cancelled (e.g. the activity was recreated); onResume() handles that.
 			launchChooseBookIfProject();
 		}
 	}
