@@ -5,7 +5,6 @@ import java.io.File;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.util.Date;
-import java.util.List;
 import java.util.Locale;
 import java.util.TimeZone;
 import fi.iki.elonen.NanoHTTPD;
@@ -27,11 +26,9 @@ public class ListDirectoryHandler {
         if (baseDir == null) {
             return NanoHTTPD.newFixedLengthResponse(Response.Status.INTERNAL_ERROR, NanoHTTPD.MIME_PLAINTEXT, "External storage not available");
         }
-
-        List<String> pathParams = session.getParameters().get("path");
-        String filePath = (pathParams != null && !pathParams.isEmpty())
-                ? pathParams.get(0).replace('\\', '/')
-                : "";
+        
+        String requested = PathGuard.requestedPath(session);
+        String filePath = requested != null ? requested : "";
 
         // The base itself (empty path) is allowed: that lists the root.
         File file = new File(baseDir, filePath);

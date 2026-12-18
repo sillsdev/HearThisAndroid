@@ -4,6 +4,7 @@ import android.util.Log;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.List;
 
 import fi.iki.elonen.NanoHTTPD;
 import fi.iki.elonen.NanoHTTPD.Response;
@@ -16,6 +17,18 @@ final class PathGuard {
     private static final String TAG = "PathGuard";
 
     private PathGuard() {
+    }
+
+    /**
+     * The client's "path" query parameter with backslashes normalized to forward slashes, or null
+     * if it was not supplied. Handlers should get the path here, before building a File from it
+     * and calling {@link #check}.
+     */
+    static String requestedPath(NanoHTTPD.IHTTPSession session) {
+        List<String> params = session.getParameters().get("path");
+        return (params != null && !params.isEmpty())
+                ? params.get(0).replace('\\', '/')
+                : null;
     }
 
     /**

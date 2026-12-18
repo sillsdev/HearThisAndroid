@@ -5,7 +5,6 @@ import android.util.Log;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
-import java.util.List;
 
 import fi.iki.elonen.NanoHTTPD;
 import fi.iki.elonen.NanoHTTPD.Response;
@@ -30,10 +29,7 @@ public class RequestFileHandler {
             return NanoHTTPD.newFixedLengthResponse(Response.Status.INTERNAL_ERROR, NanoHTTPD.MIME_PLAINTEXT, "External storage not available");
         }
 
-        List<String> pathParams = session.getParameters().get("path");
-        String filePath = (pathParams != null && !pathParams.isEmpty())
-                ? pathParams.get(0).replace('\\', '/')
-                : null;
+        String filePath = PathGuard.requestedPath(session);
 
         if (filePath == null) {
             return NanoHTTPD.newFixedLengthResponse(Response.Status.BAD_REQUEST,

@@ -14,11 +14,16 @@ import org.robolectric.annotation.Config;
 
 import java.io.File;
 import java.io.IOException;
+import java.lang.reflect.Proxy;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
+import fi.iki.elonen.NanoHTTPD.IHTTPSession;
 import fi.iki.elonen.NanoHTTPD.Response;
 
 /**
- * Unit tests for the shared path-traversal check.
+ * Unit tests for the shared path-parameter extraction and path-traversal check.
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 36)
@@ -87,5 +92,30 @@ public class PathGuardTest {
     public void siblingWithSharedPrefixIsForbidden() {
         assertForbidden("../externalFiles-secret", true);
         assertForbidden("../externalFiles-secret/secret.txt", false);
+    }
+
+    private static IHTTPSession sessionWithParams(Map<String, List<String>> params) {
+        return (IHTTPSession) Proxy.newProxyInstance(
+                IHTTPSession.class.getClassLoader(),
+                new Class<?>[]{IHTTPSession.class},
+                (proxy, method, args) -> "getParameters".equals(method.getName()) ? params : null);
+    }
+
+    @Test
+    public void requestedPathIsNullWhenParameterMissingOrEmpty() {
+        assertNull(PathGuard.requestedPath(sessionWithParams(new HashMap<>())));
+        assertNull(PathGuard.requestedPath(sessionWithParams(Map.of("path", List.of()))));
+    }
+
+    @Test
+    public void requestedPathNormalizesBackslashes() {
+        assertEquals("ProjectA/sub/file.txt",
+                PathGuard.requestedPath(sessionWithParams(Map.of("path", List.of("ProjectA\\sub\\file.txt")))));
+    }
+
+    @Test
+    public void requestedPathUsesFirstValueAndKeepsEmptyString() {
+        assertEquals("a", PathGuard.requestedPath(sessionWithParams(Map.of("path", List.of("a", "b")))));
+        assertEquals("", PathGuard.requestedPath(sessionWithParams(Map.of("path", List.of("")))));
     }
 }
