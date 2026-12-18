@@ -5,20 +5,35 @@ Simple Scripture recording on Android Devices
 
 Synchronizes (over local WiFi) with HearThis for Windows. Can display, record and play back Scripture.
 
-#Building
-Currently builds and works using Android Studio 2.2.1.
-I have Android SDK platforms installed for 6.0 (Marshmallow/23) and 4.3 (Jelly Bean/18); possibly only the latter is needed. SDK tools I have installed are Android SDK Platform-Tools 24.0.4, Android SDK Tools 25.2.2, Android Support Library, rev 23.2.1, (Documentation for Android SDK, version 1), (Google USB Driver, rev 11), Intel X86 Emulator Accelerator (HAXM installer), 6.0.4), Android Support Repository 38.0.0, Google Repository 36). Ones in parens are those I think are most likely not needed; there may be others that could be omitted. Launching the full SDK manager shows a lot more options installed; hopefully none are relevant. I have not yet had opportunity to attempt a minimal install on a fresh system.
+# Building
+HearThisAndroid targets Android SDK 36 (Android 16). The minimum Android version supported is SDK 23 (Android 6.0 Marshmallow). The simplest way to get started is to install the latest stable version of Android Studio and open this repository as the project — Android Studio will handle the rest automatically.
 
-#Testing
-HearThis Android only has minimal automated tests and I have had extreme difficulty getting even that far. I can't get any of them to work with the current version of Android Studio (not that I've spent much effort so far). Both sets ran earlier after many struggles to set up the right build configurations.
+> **Important:** use the latest stable version of Android Studio. Older versions may not recognise or be able to download the required Gradle version, causing the build to fail.
 
-1. In app\src\test\java\org\sil\hearthis\BookButtonTest.java are some simple tests designed to run without needing an emulator or real android but directly in JUnit. One way to run these tests is to right-click BookButtonTest in the Project panel on the top left and choose "Run 'BookButtonTest'". 
-To run tests in multiple files, I had to edit build configurations (Run/Edit configurations). If you do this right after a right-click on org.sil.hearthis and "Run tests in '...'" the configuration it is trying to use will be selected. I was not able to get anywhere with running tests by 'All in package', but if you choose 'all in directory' and configure the directory to be a path to <HearThisAndroid>\app\src\test\java\org\sil\hearthis, it runs the right tests. Possibly the problem is that I have the test directory in the wrong place.
-Unfortunately wherever it saves the build configurations does not seem to be checked in.
-2. In app\src\androidTest\java\org\sil\hearthis\MainActivityTest.java are some very minimal tests designed to run on an emulator or real device. I believe these also worked once.
+Build requirements:
 
-The second group of tests currently all fail; my recent attempts to run the others result in reports that no tests are found to run.
-There are also some tests in app\src\test\java\org\sil\hearthis\RecordActivityUnitTest.java. I am not sure these ever worked.
+- **Android Studio** — latest stable release (Panda 2 | 2025.3.2 or later); open the repository root as the project and let Android Studio sync and configure everything automatically
+- **Java 21** — the project is compiled with Java 21 source and target compatibility; make sure the JDK in Android Studio is set to 21 or later
+
+# Testing
+
+**Unit tests** (no device or emulator required) live in `app/src/test/java/org/sil/hearthis/` and use JUnit 4 with Robolectric for any tests that need Android context. To run them in Android Studio, right-click the `org.sil.hearthis` package under that directory and choose *Run tests in 'org.sil.hearthis'*.
+
+**Instrumentation tests** (require an emulator or connected Android device) live in `app/src/androidTest/java/org/sil/hearthis/`. To run them, right-click the package under that directory and choose *Run tests in 'org.sil.hearthis'*.
+
+Shared test utilities (`TestFileSystem`, `TestScriptProvider`) live in `app/src/sharedTest/java/` and are automatically included in both test source sets via `sourceSets` configuration in `app/build.gradle`.
+
+Test library notes:
+
+- Unit tests use Robolectric and Java dynamic proxies
+- Instrumentation tests use `androidx.test` (`espresso-core`, `junit-ext`, `uiautomator`); versions are declared in `app/build.gradle`
+- `espresso-intents` is available for testing intent-based navigation between activities
+
+### Build System
+
+- Android Studio, latest stable release (Panda 2 | 2025.3.2 or later)
+- Java 21 source and target compatibility, so that no unit tests are skipped
+- Dependencies come from `mavenCentral()` and are all AndroidX-native
 
 # License
 
