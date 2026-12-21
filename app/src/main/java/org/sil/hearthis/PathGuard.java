@@ -10,8 +10,7 @@ import fi.iki.elonen.NanoHTTPD;
 import fi.iki.elonen.NanoHTTPD.Response;
 
 /**
- * The single path-traversal check shared by the file HTTP handlers. Tighten the rule here and
- * every handler picks it up.
+ * Utilities for validating client-supplied file paths.
  */
 final class PathGuard {
     private static final String TAG = "PathGuard";
