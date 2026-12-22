@@ -35,6 +35,28 @@ Test library notes:
 - Java 21 source and target compatibility, so that no unit tests are skipped
 - Dependencies come from `mavenCentral()` and are all AndroidX-native
 
+# Publishing
+
+Pushing a tag matching `vMAJOR.MINOR.PATCH` (e.g. `v1.0.2`) triggers
+`.github/workflows/publish-release.yml`, which builds a signed release bundle and publishes it to
+the Play Store's internal track. `versionName` and `versionCode` are not hand-edited in
+`AndroidManifest.xml` — they're derived from the tag. `versionCode` is computed as
+`MAJOR * 10000 + MINOR * 100 + PATCH`, so MINOR and PATCH must each stay below 100.
+
+Release signing is configured in `app/build.gradle` from an untracked `keystore.properties` file
+(`storeFile`, `storePassword`, `keyAlias`, `keyPassword`). The publish workflow writes that file
+from repository secrets; without it (as in the regular build/PR-check workflow), the release build
+is simply unsigned. The publish workflow needs these secrets configured on the repository:
+
+- `RELEASE_KEYSTORE_BASE64` — base64-encoded contents of the upload keystore
+- `RELEASE_KEYSTORE_PASSWORD`
+- `RELEASE_KEY_ALIAS`
+- `RELEASE_KEY_PASSWORD`
+- `SERVICE_ACCOUNT_JSON` — a Google Play service account key with release-management access to `org.sil.hearthis`
+
+To test signing locally, create a `keystore.properties` file at the repository root (it's
+gitignored) with the same four signing keys, pointing `storeFile` at a keystore on disk.
+
 # License
 
 HearThisAndroid is open source, using the [MIT License](http://sil.mit-license.org). It is Copyright SIL International.
