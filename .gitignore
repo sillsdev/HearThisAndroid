@@ -63,3 +63,7 @@ build
 *.swp
 *.aab
 *.hprof
+
+# Release signing material (written locally or by CI from secrets; never committed)
+keystore.properties
+release.jks

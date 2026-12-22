@@ -1,5 +1,14 @@
 apply plugin: 'com.android.application'
 
+// Release signing is only available when keystore.properties exists: locally if a developer
+// creates one, or in CI where the Play Store publish workflow writes it from secrets. Its absence
+// (e.g. for the regular build/PR-check workflow) just means the release build stays unsigned.
+def keystorePropertiesFile = rootProject.file('keystore.properties')
+def keystoreProperties = new Properties()
+if (keystorePropertiesFile.exists()) {
+    keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
+}
+
 android {
     namespace 'org.sil.hearthis'
     compileSdk 36
@@ -8,12 +17,30 @@ android {
         applicationId "org.sil.hearthis"
         minSdk 23 // Increased from 21 to support modern CameraX and ML Kit components
         targetSdk 36
+        // Overridable via -PappVersionCode/-PappVersionName, which the tag-triggered Play Store
+        // publish workflow sets from the pushed version tag. Other builds keep these defaults.
+        versionCode ((project.findProperty('appVersionCode') ?: '14') as String).toInteger()
+        versionName project.findProperty('appVersionName') ?: '1.0.1'
 
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
     }
 
+    signingConfigs {
+        if (keystorePropertiesFile.exists()) {
+            release {
+                storeFile rootProject.file(keystoreProperties['storeFile'])
+                storePassword keystoreProperties['storePassword']
+                keyAlias keystoreProperties['keyAlias']
+                keyPassword keystoreProperties['keyPassword']
+            }
+        }
+    }
+
     buildTypes {
         release {
+            if (keystorePropertiesFile.exists()) {
+                signingConfig signingConfigs.release
+            }
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.txt'
         }
